@@ -1,0 +1,58 @@
+class BusinessModel:
+    def __init__(self, price, demand, fixed_cost, variable_cost):
+        self.price = price
+        self.demand = demand
+        self.fixed_cost = fixed_cost
+        self.variable_cost = variable_cost
+
+    def revenue(self):
+        return self.price * self.demand
+
+    def total_cost(self):
+        return self.fixed_cost + (self.variable_cost * self.demand)
+
+    def profit(self):
+        return self.revenue() - self.total_cost()
+import numpy as np
+
+def run_simulation(model, runs=3000):
+    profits = []
+
+    for _ in range(runs):
+        simulated_demand = np.random.normal(
+            model.demand,
+            model.demand * 0.1
+        )
+
+        simulated_cost = np.random.normal(
+            model.variable_cost,
+            model.variable_cost * 0.05
+        )
+
+        profit = (
+            model.price * simulated_demand
+            - (model.fixed_cost + simulated_cost * simulated_demand)
+        )
+
+        profits.append(profit)
+
+    return profits
+
+import numpy as np
+
+# Step 1: Create a business
+business = BusinessModel(
+    price=100,
+    demand=1000,
+    fixed_cost=20000,
+    variable_cost=30
+)
+
+# Step 2: Run simulation
+profits = run_simulation(business, runs=3000)
+
+# Step 3: Print executive-style outputs
+print("Average Profit:", round(np.mean(profits), 2))
+print("Best Case (95th %):", round(np.percentile(profits, 95), 2))
+print("Worst Case (5th %):", round(np.percentile(profits, 5), 2))
+print("Probability of Loss:", round(np.mean(np.array(profits) < 0) * 100, 2), "%")
